@@ -114,32 +114,37 @@ function yamap_func($attributes, $content){
 
   $yamap_code = '';
 	if (!$maps_count) { // Test for first time content and single map
+		$api_key = get_option('yamaps_api_key');
 		$yamap_code =
-			'<script src="https://api-maps.yandex.ru/2.1/?lang=' . get_locale() . '" type="text/javascript"></script>' . "\n";
+			'<script src="https://api-maps.yandex.ru/v3/?apikey=' . $api_key . '&lang=' . get_locale() . '" type="text/javascript"></script>' . "\n";
 	}
 
 	$yamap_code .=
 		sprintf(
 			'
 						<script type="text/javascript">
-                        ymaps.ready(init);
-                 
-                        function init () {
-                            var myMap%3$d = new ymaps.Map("yamap%3$d", {
-                                   center: [%4$s],
-                                    zoom: %5$s,
-                                    type: "%6$s",
-                                    controls: [%7$s] 
-                            });
-                            var yamaps_geo_coll = new ymaps.GeoObjectCollection({});
-                             
-                            %1$s
-                            %2$s
-                             
-                            myMap%3$d.geoObjects.add(yamaps_geo_coll);
-                            %9$s
-                        }
-            </script>
+
+						initMap();
+
+						async function initMap() {
+							await ymaps3.ready;
+
+							const {YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker} = ymaps3;
+
+							const map = new YMap(document.getElementById("yamap%3$d"), {
+								location: {
+									center: [%4$s],
+									zoom: %5$s
+								}
+							});
+
+							map.addChild(new YMapDefaultSchemeLayer());
+							map.addChild(new YMapDefaultFeaturesLayer());
+
+							%1$s
+						}
+
+						</script>
 					  <div
 						  class="mist"
 						  id="yamap%3$d" 
@@ -166,12 +171,64 @@ function yamap_func($attributes, $content){
 
 add_shortcode('yaplacemark', 'yaplacemark_func');
 add_shortcode('yamap', 'yamap_func');
-add_shortcode('yacontrol', 'yacontrol_func');
 
 function yamaps_plugin_load_plugin_textdomain() {
     load_plugin_textdomain('yamaps', FALSE, basename( dirname( __FILE__ ) ) . '/languages/');
 }
 add_action('plugins_loaded', 'yamaps_plugin_load_plugin_textdomain');
+
+function yamaps_add_options_page() {
+    add_options_page(
+        'YaMaps Settings',
+        'YaMaps',
+        'manage_options',
+        'yamaps-settings',
+        'yamaps_options_page_html'
+    );
+}
+add_action('admin_menu', 'yamaps_add_options_page');
+
+function yamaps_register_settings() {
+    register_setting('yamaps_settings', 'yamaps_api_key');
+    add_settings_section(
+        'yamaps_api_key_section',
+        'API Key',
+        'yamaps_api_key_section_callback',
+        'yamaps-settings'
+    );
+    add_settings_field(
+        'yamaps_api_key_field',
+        'Yandex Maps API Key',
+        'yamaps_api_key_field_callback',
+        'yamaps-settings',
+        'yamaps_api_key_section'
+    );
+}
+add_action('admin_init', 'yamaps_register_settings');
+
+function yamaps_api_key_section_callback() {
+    echo '<p>Enter your Yandex Maps API key below.</p>';
+}
+
+function yamaps_api_key_field_callback() {
+    $api_key = get_option('yamaps_api_key');
+    echo '<input type="text" name="yamaps_api_key" value="' . esc_attr($api_key) . '" size="50">';
+}
+
+function yamaps_options_page_html() {
+    ?>
+    <div class="wrap">
+        <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+        <form action="options.php" method="post">
+            <?php
+            settings_fields('yamaps_settings');
+            do_settings_sections('yamaps-settings');
+            submit_button();
+            ?>
+        </form>
+    </div>
+    <?php
+}
 
 /**
  * Add map button.
