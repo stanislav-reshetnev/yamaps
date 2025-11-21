@@ -3,8 +3,14 @@ Contributors: yhunter
 Donate link: https://www.paypal.me/yhunter
 Tags: yandex, яндекс, карты, coordinates, maps, placemark
 Requires at least: 4.2
-Tested up to: 4.9.5
+Tested up to: 6.8.3
 Stable tag: trunk
+
+Go to the YaMaps settings page to add your Yandex Maps API key.
+
+Go to the YaMaps settings page to add your Yandex Maps API key.
+
+Go to the YaMaps settings page to add your Yandex Maps API key.
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: yamaps
